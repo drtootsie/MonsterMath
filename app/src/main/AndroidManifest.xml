@@ -30,6 +30,20 @@
             </intent-filter>
         </activity>
 
+        <!-- Dedicated Standalone Potty Timer Launcher Entry -->
+        <activity
+            android:name=".PottyTimerActivity"
+            android:exported="true"
+            android:icon="@drawable/ic_launcher_potty"
+            android:label="Potty Timer"
+            android:roundIcon="@drawable/ic_launcher_potty"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
         <!-- The Intermission Game Activity that pops up over YouTube Kids -->
         <activity
             android:name=".ui.intermission.IntermissionActivity"
