@@ -16,10 +16,12 @@ import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
 import com.pancoast.monstermath.ui.main.MainScreen
 import com.pancoast.monstermath.ui.theme.MonsterMathTheme
+import com.pancoast.monstermath.util.DeviceUsageTracker
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        DeviceUsageTracker.initSession(this)
         enableEdgeToEdge()
 
         if (intent.getBooleanExtra("PIN_TO_HOME", false)) {
