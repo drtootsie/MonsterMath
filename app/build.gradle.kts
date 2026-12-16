@@ -6,7 +6,11 @@ plugins {
 
 android {
   namespace = "com.pancoast.monstermath"
-  compileSdk = 36
+  compileSdk {
+    version = release(37) {
+      minorApiLevel = 2
+    }
+  }
   defaultConfig {
     applicationId = "com.pancoast.monstermath"
     minSdk = 26
