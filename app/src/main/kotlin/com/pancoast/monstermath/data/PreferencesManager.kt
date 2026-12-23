@@ -13,16 +13,28 @@ class PreferencesManager(context: Context) {
         context.getSharedPreferences("monster_math_prefs", Context.MODE_PRIVATE)
 
     var intervalMinutes: Int
-        get() = prefs.getInt(KEY_INTERVAL, 10)
+        get() = prefs.getInt(KEY_INTERVAL, 3) // 3-minute default for quick breaks
         set(value) = prefs.edit().putInt(KEY_INTERVAL, value).apply()
 
     var questionsPerIntermission: Int
-        get() = prefs.getInt(KEY_QUESTIONS_PER_INTERMISSION, 2)
+        get() = prefs.getInt(KEY_QUESTIONS_PER_INTERMISSION, 1) // 1 quick problem to resume
         set(value) = prefs.edit().putInt(KEY_QUESTIONS_PER_INTERMISSION, value).apply()
 
     var isServiceEnabled: Boolean
         get() = prefs.getBoolean(KEY_SERVICE_ENABLED, true)
         set(value) = prefs.edit().putBoolean(KEY_SERVICE_ENABLED, value).apply()
+
+    var isFloatingPillEnabled: Boolean
+        get() = prefs.getBoolean(KEY_FLOATING_PILL_ENABLED, true)
+        set(value) = prefs.edit().putBoolean(KEY_FLOATING_PILL_ENABLED, value).apply()
+
+    var mathMaxLimit: Int
+        get() = prefs.getInt(KEY_MATH_MAX_LIMIT, 5) // 5 for preschool/4yo, 10 for advanced
+        set(value) = prefs.edit().putInt(KEY_MATH_MAX_LIMIT, value).apply()
+
+    var allowWordProblems: Boolean
+        get() = prefs.getBoolean(KEY_ALLOW_WORD_PROBLEMS, false) // False = pure visual basic math
+        set(value) = prefs.edit().putBoolean(KEY_ALLOW_WORD_PROBLEMS, value).apply()
 
     var enabledAddition: Boolean
         get() = prefs.getBoolean(KEY_ENABLE_ADDITION, true)
@@ -33,11 +45,11 @@ class PreferencesManager(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_ENABLE_SUBTRACTION, value).apply()
 
     var enabledMultiplication: Boolean
-        get() = prefs.getBoolean(KEY_ENABLE_MULTIPLICATION, true)
+        get() = prefs.getBoolean(KEY_ENABLE_MULTIPLICATION, false) // 4yo doesn't do multiplication yet
         set(value) = prefs.edit().putBoolean(KEY_ENABLE_MULTIPLICATION, value).apply()
 
     var enabledPhonics: Boolean
-        get() = prefs.getBoolean(KEY_ENABLE_PHONICS, true)
+        get() = prefs.getBoolean(KEY_ENABLE_PHONICS, true) // Counting & tactile numbers
         set(value) = prefs.edit().putBoolean(KEY_ENABLE_PHONICS, value).apply()
 
     val allowedSubjects: Set<Subject>
@@ -141,6 +153,9 @@ class PreferencesManager(context: Context) {
         private const val KEY_INTERVAL = "interval_minutes"
         private const val KEY_QUESTIONS_PER_INTERMISSION = "questions_per_intermission"
         private const val KEY_SERVICE_ENABLED = "service_enabled"
+        private const val KEY_FLOATING_PILL_ENABLED = "floating_pill_enabled"
+        private const val KEY_MATH_MAX_LIMIT = "math_max_limit"
+        private const val KEY_ALLOW_WORD_PROBLEMS = "allow_word_problems"
         private const val KEY_ENABLE_ADDITION = "enable_addition"
         private const val KEY_ENABLE_SUBTRACTION = "enable_subtraction"
         private const val KEY_ENABLE_MULTIPLICATION = "enable_multiplication"
