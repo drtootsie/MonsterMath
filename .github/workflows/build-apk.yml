@@ -51,4 +51,4 @@ jobs:
         with:
           name: MonsterMath-debug
           path: app/build/outputs/apk/debug/app-debug.apk
-          retention-days: 14
+          retention-days: 3
