@@ -5,7 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,10 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -51,10 +47,11 @@ fun SettingsDialog(
 
     var interval by remember { mutableIntStateOf(prefs.intervalMinutes) }
     var questionsCount by remember { mutableIntStateOf(prefs.questionsPerIntermission) }
+    var mathLimit by remember { mutableIntStateOf(prefs.mathMaxLimit) }
+    var floatingPill by remember { mutableStateOf(prefs.isFloatingPillEnabled) }
     var pottyMinutes by remember { mutableIntStateOf(prefs.pottyDefaultMinutes) }
     var enableAdd by remember { mutableStateOf(prefs.enabledAddition) }
     var enableSub by remember { mutableStateOf(prefs.enabledSubtraction) }
-    var enableMul by remember { mutableStateOf(prefs.enabledMultiplication) }
     var enablePhonics by remember { mutableStateOf(prefs.enabledPhonics) }
     var serviceEnabled by remember { mutableStateOf(prefs.isServiceEnabled) }
 
@@ -88,7 +85,7 @@ fun SettingsDialog(
                 ) {
                     Column {
                         Text("Screen Guard Active", color = Color.White, fontWeight = FontWeight.Bold)
-                        Text("Intercepts YouTube Kids", color = Color(0xFF94A3B8), fontSize = 12.sp)
+                        Text("Monitors YouTube Kids screen time", color = Color(0xFF94A3B8), fontSize = 12.sp)
                     }
                     Switch(
                         checked = serviceEnabled,
@@ -99,24 +96,95 @@ fun SettingsDialog(
                     )
                 }
 
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Floating On-Screen Timer Pill Toggle
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text("Floating Timer Pill", color = Color.White, fontWeight = FontWeight.Bold)
+                        Text("Shows countdown bubble over video", color = Color(0xFF94A3B8), fontSize = 12.sp)
+                    }
+                    Switch(
+                        checked = floatingPill,
+                        onCheckedChange = {
+                            floatingPill = it
+                            prefs.isFloatingPillEnabled = it
+                        }
+                    )
+                }
+
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Intermission Interval
-                Text("Intermission Timer", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("Screen Break Interval", color = Color.White, fontWeight = FontWeight.Bold)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    listOf(3, 5, 10, 15, 20).forEach { mins ->
+                    listOf(2, 3, 5, 10).forEach { mins ->
                         FilterChip(
                             selected = interval == mins,
                             onClick = {
                                 interval = mins
                                 prefs.intervalMinutes = mins
                             },
-                            label = { Text("${mins}m") }
+                            label = { Text("${mins} min") }
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Math Number Range (4yo vs Kindergarten)
+                Text("Math Difficulty (For Theo)", color = Color.White, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    FilterChip(
+                        selected = mathLimit == 5,
+                        onClick = {
+                            mathLimit = 5
+                            prefs.mathMaxLimit = 5
+                        },
+                        label = { Text("Preschool (Up to 5)") }
+                    )
+                    FilterChip(
+                        selected = mathLimit == 10,
+                        onClick = {
+                            mathLimit = 10
+                            prefs.mathMaxLimit = 10
+                        },
+                        label = { Text("Advanced (Up to 10)") }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Questions per intermission
+                Text("Questions Per Break", color = Color.White, fontWeight = FontWeight.Bold)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    listOf(1, 2, 3).forEach { count ->
+                        FilterChip(
+                            selected = questionsCount == count,
+                            onClick = {
+                                questionsCount = count
+                                prefs.questionsPerIntermission = count
+                            },
+                            label = { Text(if (count == 1) "1 (Fast Resume)" else "$count questions") }
                         )
                     }
                 }
@@ -145,45 +213,19 @@ fun SettingsDialog(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                // Questions per intermission
-                Text("Questions Per Intermission", color = Color.White, fontWeight = FontWeight.Bold)
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    listOf(1, 2, 3).forEach { count ->
-                        FilterChip(
-                            selected = questionsCount == count,
-                            onClick = {
-                                questionsCount = count
-                                prefs.questionsPerIntermission = count
-                            },
-                            label = { Text("$count questions") }
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
                 // Learning Subjects
-                Text("Active Subjects", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("Active Math Skills", color = Color.White, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
 
-                SubjectToggle("➕ Addition (sums to 20)", enableAdd) {
+                SubjectToggle("➕ Addition (e.g. 2 + 1)", enableAdd) {
                     enableAdd = it
                     prefs.enabledAddition = it
                 }
-                SubjectToggle("➖ Subtraction (up to 15)", enableSub) {
+                SubjectToggle("➖ Subtraction (e.g. 3 - 1)", enableSub) {
                     enableSub = it
                     prefs.enabledSubtraction = it
                 }
-                SubjectToggle("✖️ Multiplication (2s, 3s, 4s, 5s)", enableMul) {
-                    enableMul = it
-                    prefs.enabledMultiplication = it
-                }
-                SubjectToggle("🔤 Phonics & Rhymes", enablePhonics) {
+                SubjectToggle("🔢 Counting & Numbers (⭐ ⭐ ⭐)", enablePhonics) {
                     enablePhonics = it
                     prefs.enabledPhonics = it
                 }
@@ -191,7 +233,7 @@ fun SettingsDialog(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Required System Permissions
-                Text("Android Permissions", color = Color.White, fontWeight = FontWeight.Bold)
+                Text("Android Overlay & Usage Permissions", color = Color.White, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 OutlinedButton(
@@ -228,7 +270,7 @@ fun SettingsDialog(
                     modifier = Modifier.fillMaxWidth(),
                     colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF00C9A7))
                 ) {
-                    Text("Done", fontWeight = FontWeight.Bold, color = Color.Black)
+                    Text("Save & Close", fontWeight = FontWeight.Bold, color = Color.Black)
                 }
             }
         }
